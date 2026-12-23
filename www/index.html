@@ -1,11 +1,139 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
-    <meta http-equiv="Refresh" content="0; url='https://example.com/'" />
-    <script>window.location.replace("https://example.com/");</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HIXCAM</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:#050505;color:white;
+  font-family:Arial,sans-serif;
+  height:100vh;overflow:hidden;
+}
+.camera{
+  height:100vh;display:flex;flex-direction:column;
+  justify-content:space-between;padding:24px 18px;
+}
+.top,.bottom,.controls{
+  display:flex;align-items:center;justify-content:space-between;
+}
+.glass{
+  background:#ffffff18;
+  border:1px solid #ffffff30;
+  backdrop-filter:blur(18px);
+  border-radius:24px;padding:13px 18px;
+}
+.preview{
+  position:absolute;inset:0;background:#111;
+  z-index:-1;display:flex;align-items:center;
+  justify-content:center;
+}
+video{
+  width:100%;height:100%;object-fit:cover;
+}
+button{
+  border:0;color:white;background:#ffffff20;
+  padding:13px 17px;border-radius:30px;
+  font-size:14px;
+}
+.modes{
+  display:flex;justify-content:center;gap:22px;
+  font-size:14px;margin-bottom:25px;
+}
+.mode.active{color:#fff;font-weight:bold}
+.capture{
+  width:76px;height:76px;border:5px solid white;
+  border-radius:50%;background:transparent;
+  padding:5px;
+}
+.capture span{
+  display:block;width:100%;height:100%;
+  border-radius:50%;background:white;
+}
+.zoom{display:flex;justify-content:center;gap:18px;margin-bottom:22px}
+</style>
 </head>
-<body style="margin:0;padding:0;background-color:#ffffff;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;">
-    Redirecting...
+<body>
+<div class="preview">
+  <video id="camera" autoplay playsinline></video>
+</div>
+
+<div class="camera">
+  <div class="top">
+    <button onclick="toggleFlash()">⚡ Flash</button>
+    <div class="glass">HIXCAM</div>
+    <button onclick="openSettings()">⚙</button>
+  </div>
+
+  <div></div>
+
+  <div>
+    <div class="zoom">
+      <button>0.5x</button>
+      <button>1x</button>
+      <button>2x</button>
+    </div>
+
+    <div class="modes">
+      <span class="mode">VIDEO</span>
+      <span class="mode active">FOTO</span>
+      <span class="mode">PORTRAIT</span>
+      <span class="mode">NIGHT</span>
+    </div>
+
+    <div class="bottom">
+      <button onclick="alert('Galeri')">▧</button>
+      <button class="capture" onclick="takePhoto()">
+        <span></span>
+      </button>
+      <button onclick="switchCamera()">↻</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let stream;
+let facing="environment";
+
+async function startCamera(){
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:facing},
+      audio:false
+    });
+    document.getElementById("camera").srcObject=stream;
+  }catch(e){
+    alert("Kamera tidak dapat dibuka. Izinkan akses kamera.");
+  }
+}
+
+function takePhoto(){
+  const video=document.getElementById("camera");
+  if(!video.videoWidth)return alert("Kamera belum siap");
+  const canvas=document.createElement("canvas");
+  canvas.width=video.videoWidth;
+  canvas.height=video.videoHeight;
+  canvas.getContext("2d").drawImage(video,0,0);
+  const link=document.createElement("a");
+  link.download="HIXCAM-"+Date.now()+".jpg";
+  link.href=canvas.toDataURL("image/jpeg",0.95);
+  link.click();
+}
+
+async function switchCamera(){
+  facing=facing==="environment"?"user":"environment";
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  startCamera();
+}
+function toggleFlash(){
+  alert("Flash bergantung pada dukungan browser dan perangkat.");
+}
+function openSettings(){
+  alert("Pengaturan HIXCAM");
+}
+startCamera();
+</script>
 </body>
 </html>

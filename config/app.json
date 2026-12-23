@@ -1,6 +1,11 @@
 {
-  "appName": "Web App",
-  "packageName": "com.example.webapp",
+  "appName": "HIXCAM",
+  "packageName": "com.web2apk.hixcamq3mk",
   "orientation": "auto",
-  "permissions": ["internet", "network_state"]
+  "permissions": [
+    "camera",
+    "video",
+    "audio",
+    "file_manager"
+  ]
 }
